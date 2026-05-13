@@ -1,0 +1,25 @@
+{
+  "name": "fintrack-personal-finance-tracker",
+  "version": "1.0.0",
+  "description": "A full-stack personal finance tracker built with React, Node.js, Express, Prisma and SQLite",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "build:frontend": "cd frontend && npm run build"
+  },
+  "keywords": [
+    "finance",
+    "tracker",
+    "react",
+    "nodejs",
+    "express",
+    "prisma",
+    "sqlite",
+    "tailwindcss",
+    "recharts",
+    "jwt"
+  ],
+  "author": "Alok Singh",
+  "license": "MIT"
+}

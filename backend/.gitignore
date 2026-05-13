@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables — NEVER commit
+.env
+.env.local
+.env.production
+
+# SQLite database (runtime data, not source code)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Prisma generated client
+generated/
+/generated/prisma
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
