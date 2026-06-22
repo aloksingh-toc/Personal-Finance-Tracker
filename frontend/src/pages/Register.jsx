@@ -2,11 +2,37 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import { TrendingUp, Eye, EyeOff } from 'lucide-react';
+import AuthLayout from '../components/AuthLayout';
+import PasswordField from '../components/PasswordField';
+import { focusBorder, blurBorder } from '../styles/shared';
+
+const inputStyle = {
+  width: '100%', padding: '13px 16px',
+  background: 'rgba(255,255,255,0.07)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  borderRadius: '12px', color: 'white',
+  fontSize: '14px', outline: 'none',
+  boxSizing: 'border-box',
+};
+
+const labelStyle = {
+  display: 'block', color: 'rgba(255,255,255,0.7)',
+  fontSize: '13px', fontWeight: '600', marginBottom: '8px',
+};
+
+const statChips = [
+  {
+    position: { top: '12%', right: '8%' },
+    label: 'Budget Used', value: '68%', sub: '⚡ ₹3,200 remaining', subColor: '#fbbf24',
+  },
+  {
+    position: { bottom: '18%', left: '7%' },
+    label: 'Total Expenses', value: '₹42,800', sub: '↓ 5% vs last month', subColor: '#f87171',
+  },
+];
 
 export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -29,168 +55,72 @@ export default function Register() {
     }
   };
 
-  const inputStyle = {
-    width: '100%', padding: '13px 16px',
-    background: 'rgba(255,255,255,0.07)',
-    border: '1px solid rgba(255,255,255,0.12)',
-    borderRadius: '12px', color: 'white',
-    fontSize: '14px', outline: 'none',
-    boxSizing: 'border-box',
-  };
-
-  const labelStyle = {
-    display: 'block', color: 'rgba(255,255,255,0.7)',
-    fontSize: '13px', fontWeight: '600', marginBottom: '8px',
-  };
-
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #0f172a 100%)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '24px', position: 'relative', overflow: 'hidden',
-    }}>
-      {/* Blobs */}
-      <div style={{
-        position: 'absolute', top: '-80px', left: '-80px',
-        width: '400px', height: '400px',
-        background: 'radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%)',
-        borderRadius: '50%',
-      }} />
-      <div style={{
-        position: 'absolute', bottom: '-100px', right: '-60px',
-        width: '500px', height: '500px',
-        background: 'radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%)',
-        borderRadius: '50%',
-      }} />
+    <AuthLayout statChips={statChips}>
+      <h2 style={{ color: 'white', fontSize: '26px', fontWeight: '700', marginBottom: '6px', letterSpacing: '-0.5px' }}>
+        Create account 🚀
+      </h2>
+      <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', marginBottom: '32px' }}>
+        Start tracking your money — free forever
+      </p>
 
-      {/* Floating chips */}
-      <div style={{
-        position: 'absolute', top: '12%', right: '8%',
-        background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
-        backdropFilter: 'blur(12px)', borderRadius: '16px',
-        padding: '14px 20px', color: 'white',
-      }}>
-        <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', marginBottom: '4px' }}>Budget Used</div>
-        <div style={{ fontSize: '20px', fontWeight: '700' }}>68%</div>
-        <div style={{ fontSize: '11px', color: '#fbbf24', marginTop: '2px' }}>⚡ ₹3,200 remaining</div>
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: '16px' }}>
+          <label style={labelStyle}>Full Name</label>
+          <input
+            type="text" required
+            value={form.name}
+            onChange={e => setForm({ ...form, name: e.target.value })}
+            placeholder="Alok Singh"
+            style={inputStyle}
+            onFocus={focusBorder}
+            onBlur={blurBorder}
+          />
+        </div>
 
-      <div style={{
-        position: 'absolute', bottom: '18%', left: '7%',
-        background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
-        backdropFilter: 'blur(12px)', borderRadius: '16px',
-        padding: '14px 20px', color: 'white',
-      }}>
-        <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', marginBottom: '4px' }}>Total Expenses</div>
-        <div style={{ fontSize: '20px', fontWeight: '700' }}>₹42,800</div>
-        <div style={{ fontSize: '11px', color: '#f87171', marginTop: '2px' }}>↓ 5% vs last month</div>
-      </div>
+        <div style={{ marginBottom: '16px' }}>
+          <label style={labelStyle}>Email address</label>
+          <input
+            type="email" required
+            value={form.email}
+            onChange={e => setForm({ ...form, email: e.target.value })}
+            placeholder="you@example.com"
+            style={inputStyle}
+            onFocus={focusBorder}
+            onBlur={blurBorder}
+          />
+        </div>
 
-      {/* Card */}
-      <div style={{
-        background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.1)',
-        backdropFilter: 'blur(24px)',
-        borderRadius: '24px', padding: '48px 40px',
-        width: '100%', maxWidth: '420px',
-        position: 'relative', zIndex: 10,
-        boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
-      }}>
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '36px' }}>
-          <div style={{
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            padding: '10px', borderRadius: '14px',
-            boxShadow: '0 8px 20px rgba(99,102,241,0.4)',
-            display: 'flex', alignItems: 'center',
+        <div style={{ marginBottom: '28px' }}>
+          <label style={labelStyle}>Password</label>
+          <PasswordField
+            value={form.password}
+            onChange={e => setForm({ ...form, password: e.target.value })}
+            placeholder="Min. 6 characters"
+            style={inputStyle}
+          />
+        </div>
+
+        <button type="submit" disabled={loading}
+          style={{
+            width: '100%', padding: '14px',
+            background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+            border: 'none', borderRadius: '12px',
+            color: 'white', fontWeight: '700', fontSize: '15px',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            boxShadow: '0 8px 25px rgba(99,102,241,0.4)',
+            letterSpacing: '0.2px',
           }}>
-            <TrendingUp size={22} color="white" />
-          </div>
-          <div>
-            <div style={{ color: 'white', fontWeight: '800', fontSize: '22px', letterSpacing: '-0.5px' }}>FinTrack</div>
-            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px' }}>Personal Finance Tracker</div>
-          </div>
-        </div>
+          {loading ? 'Creating account...' : 'Create free account →'}
+        </button>
+      </form>
 
-        <h2 style={{ color: 'white', fontSize: '26px', fontWeight: '700', marginBottom: '6px', letterSpacing: '-0.5px' }}>
-          Create account 🚀
-        </h2>
-        <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', marginBottom: '32px' }}>
-          Start tracking your money — free forever
-        </p>
-
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '16px' }}>
-            <label style={labelStyle}>Full Name</label>
-            <input
-              type="text" required
-              value={form.name}
-              onChange={e => setForm({ ...form, name: e.target.value })}
-              placeholder="Alok Singh"
-              style={inputStyle}
-              onFocus={e => e.target.style.borderColor = 'rgba(99,102,241,0.7)'}
-              onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
-            />
-          </div>
-
-          <div style={{ marginBottom: '16px' }}>
-            <label style={labelStyle}>Email address</label>
-            <input
-              type="email" required
-              value={form.email}
-              onChange={e => setForm({ ...form, email: e.target.value })}
-              placeholder="you@example.com"
-              style={inputStyle}
-              onFocus={e => e.target.style.borderColor = 'rgba(99,102,241,0.7)'}
-              onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
-            />
-          </div>
-
-          <div style={{ marginBottom: '28px' }}>
-            <label style={labelStyle}>Password</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                type={showPass ? 'text' : 'password'} required
-                value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
-                placeholder="Min. 6 characters"
-                style={{ ...inputStyle, paddingRight: '48px' }}
-                onFocus={e => e.target.style.borderColor = 'rgba(99,102,241,0.7)'}
-                onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
-              />
-              <button type="button" onClick={() => setShowPass(!showPass)}
-                style={{
-                  position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', cursor: 'pointer',
-                  color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center',
-                }}>
-                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" disabled={loading}
-            style={{
-              width: '100%', padding: '14px',
-              background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-              border: 'none', borderRadius: '12px',
-              color: 'white', fontWeight: '700', fontSize: '15px',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 8px 25px rgba(99,102,241,0.4)',
-              letterSpacing: '0.2px',
-            }}>
-            {loading ? 'Creating account...' : 'Create free account →'}
-          </button>
-        </form>
-
-        <div style={{ textAlign: 'center', marginTop: '24px' }}>
-          <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>Already have an account? </span>
-          <Link to="/login" style={{ color: '#818cf8', fontWeight: '600', fontSize: '14px', textDecoration: 'none' }}>
-            Sign in
-          </Link>
-        </div>
+      <div style={{ textAlign: 'center', marginTop: '24px' }}>
+        <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>Already have an account? </span>
+        <Link to="/login" style={{ color: '#818cf8', fontWeight: '600', fontSize: '14px', textDecoration: 'none' }}>
+          Sign in
+        </Link>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

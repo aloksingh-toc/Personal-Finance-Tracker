@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
+import Modal from '../components/Modal';
+import TypeToggle from '../components/TypeToggle';
+import EmptyState from '../components/EmptyState';
+import { gradientButtonStyle, inputStyle, focusBorder, blurBorder } from '../styles/shared';
 
 const ICONS = ['💰','💼','💻','🍔','🚗','🛍️','📄','🏥','🎬','📚','✈️','🏠','🎮','🍕','☕','🏋️','💊','🎵','🎓','🍎'];
 const COLORS = ['#6366f1','#10b981','#3b82f6','#ec4899','#f59e0b','#ef4444','#8b5cf6','#14b8a6','#f97316','#06b6d4'];
@@ -25,29 +29,13 @@ function CategoryForm({ initial, onSave, onClose }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', background: '#f8fafc', borderRadius: '14px', padding: '4px' }}>
-        {['expense', 'income'].map(t => (
-          <button key={t} type="button" disabled={!!initial}
-            onClick={() => setForm({ ...form, type: t })}
-            style={{
-              flex: 1, padding: '10px', borderRadius: '10px', border: 'none',
-              cursor: initial ? 'not-allowed' : 'pointer',
-              fontWeight: '700', fontSize: '13px',
-              background: form.type === t ? (t === 'expense' ? '#f43f5e' : '#10b981') : 'transparent',
-              color: form.type === t ? 'white' : '#94a3b8',
-            }}>{t === 'expense' ? '↓ Expense' : '↑ Income'}</button>
-        ))}
-      </div>
+      <TypeToggle value={form.type} onChange={(t) => setForm({ ...form, type: t })} disabled={!!initial} />
 
       <input required placeholder="Category name" value={form.name}
         onChange={e => setForm({ ...form, name: e.target.value })}
-        style={{
-          width: '100%', padding: '12px 14px', border: '1.5px solid #e2e8f0',
-          borderRadius: '12px', fontSize: '14px', outline: 'none',
-          background: '#f8fafc', boxSizing: 'border-box', marginBottom: '20px',
-        }}
-        onFocus={e => e.target.style.borderColor = '#6366f1'}
-        onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+        style={{ ...inputStyle, padding: '12px 14px', marginBottom: '20px' }}
+        onFocus={focusBorder}
+        onBlur={blurBorder} />
 
       <p style={{ fontSize: '12px', fontWeight: '700', color: '#64748b', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pick an Icon</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
@@ -80,12 +68,9 @@ function CategoryForm({ initial, onSave, onClose }) {
           flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
           background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
         }}>Cancel</button>
-        <button type="submit" style={{
-          flex: 1, padding: '12px', border: 'none', borderRadius: '12px',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', cursor: 'pointer',
-          color: 'white', fontWeight: '700', fontSize: '14px',
-          boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-        }}>{initial ? 'Update' : 'Create'}</button>
+        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
+          {initial ? 'Update' : 'Create'}
+        </button>
       </div>
     </form>
   );
@@ -118,13 +103,7 @@ export default function Categories() {
           <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '2px' }}>Organize your transactions</p>
         </div>
         <button onClick={() => { setEditing(null); setShowModal(true); }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '8px',
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            border: 'none', color: 'white', padding: '11px 20px',
-            borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '14px',
-            boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-          }}>
+          style={{ ...gradientButtonStyle, display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 20px', fontSize: '14px' }}>
           <Plus size={16} /> New Category
         </button>
       </div>
@@ -184,27 +163,16 @@ export default function Categories() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '60px', color: '#94a3b8', background: 'white', borderRadius: '20px' }}>
-            <p style={{ fontSize: '36px', marginBottom: '8px' }}>🗂️</p>
-            <p style={{ fontSize: '14px', fontWeight: '600' }}>No {activeTab} categories yet</p>
+          <div style={{ gridColumn: '1/-1', background: 'white', borderRadius: '20px' }}>
+            <EmptyState icon="🗂️" title={`No ${activeTab} categories yet`} />
           </div>
         )}
       </div>
 
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(6px)' }}>
-          <div style={{ background: 'white', borderRadius: '24px', width: '100%', maxWidth: '440px', boxShadow: '0 25px 60px rgba(0,0,0,0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #f1f5f9' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{editing ? 'Edit Category' : 'New Category'}</h3>
-              <button onClick={() => setShowModal(false)} style={{ background: '#f1f5f9', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '6px', display: 'flex' }}>
-                <X size={16} color="#64748b" />
-              </button>
-            </div>
-            <div style={{ padding: '24px' }}>
-              <CategoryForm initial={editing} onSave={() => { setShowModal(false); fetch(); }} onClose={() => setShowModal(false)} />
-            </div>
-          </div>
-        </div>
+        <Modal title={editing ? 'Edit Category' : 'New Category'} onClose={() => setShowModal(false)}>
+          <CategoryForm initial={editing} onSave={() => { setShowModal(false); fetch(); }} onClose={() => setShowModal(false)} />
+        </Modal>
       )}
     </div>
   );

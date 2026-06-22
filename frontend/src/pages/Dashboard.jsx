@@ -3,11 +3,13 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { TrendingUp, TrendingDown, Wallet, ArrowUpRight } from 'lucide-react';
 import {
-  AreaChart, Area, PieChart, Pie, Cell, Tooltip,
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
+  PieChart, Pie, Cell, Tooltip,
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from 'recharts';
+import Spinner from '../components/Spinner';
+import { MONTHS } from '../utils/constants';
+import { formatCurrency } from '../utils/format';
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const PIE_COLORS = ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ef4444','#14b8a6'];
 
 function StatCard({ label, value, icon: Icon, gradient, sub, subColor }) {
@@ -35,7 +37,7 @@ function StatCard({ label, value, icon: Icon, gradient, sub, subColor }) {
         </div>
       </div>
       <p style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a', letterSpacing: '-1px', marginBottom: '6px' }}>
-        ₹{Math.abs(value).toLocaleString('en-IN')}
+        {formatCurrency(Math.abs(value))}
       </p>
       {sub && (
         <p style={{ fontSize: '12px', color: subColor || '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -57,7 +59,7 @@ const CustomTooltip = ({ active, payload, label }) => {
         <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '12px', marginBottom: '6px' }}>{label}</p>
         {payload.map((p) => (
           <p key={p.name} style={{ color: p.color, fontSize: '13px', fontWeight: '600' }}>
-            {p.name}: ₹{Number(p.value).toLocaleString('en-IN')}
+            {p.name}: {formatCurrency(p.value)}
           </p>
         ))}
       </div>
@@ -111,12 +113,7 @@ export default function Dashboard() {
 
   if (loading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-      <div style={{
-        width: '40px', height: '40px', borderRadius: '50%',
-        border: '3px solid #e2e8f0', borderTopColor: '#6366f1',
-        animation: 'spin 0.8s linear infinite',
-      }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <Spinner size={40} padding="0" />
     </div>
   );
 
@@ -198,7 +195,7 @@ export default function Dashboard() {
                   <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} dataKey="value" paddingAngle={3}>
                     {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
+                  <Tooltip formatter={(v) => formatCurrency(v)} />
                 </PieChart>
               </ResponsiveContainer>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -207,7 +204,7 @@ export default function Dashboard() {
                     <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: PIE_COLORS[i % PIE_COLORS.length], flexShrink: 0 }} />
                     <div style={{ flex: 1, overflow: 'hidden' }}>
                       <p style={{ fontSize: '12px', fontWeight: '600', color: '#374151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</p>
-                      <p style={{ fontSize: '11px', color: '#94a3b8' }}>₹{Number(item.value).toLocaleString('en-IN')}</p>
+                      <p style={{ fontSize: '11px', color: '#94a3b8' }}>{formatCurrency(item.value)}</p>
                     </div>
                   </div>
                 ))}
@@ -265,7 +262,7 @@ export default function Dashboard() {
                     fontSize: '15px', fontWeight: '700',
                     color: t.type === 'income' ? '#10b981' : '#f43f5e',
                   }}>
-                    {t.type === 'income' ? '+' : '-'}₹{Number(t.amount).toLocaleString('en-IN')}
+                    {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
                   </p>
                   <p style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'capitalize' }}>{t.type}</p>
                 </div>

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, X, Target } from 'lucide-react';
-
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+import { Plus, Trash2, Target } from 'lucide-react';
+import Modal from '../components/Modal';
+import EmptyState from '../components/EmptyState';
+import { MONTHS } from '../utils/constants';
+import { formatCurrency } from '../utils/format';
+import { gradientButtonStyle, focusBorder, blurBorder } from '../styles/shared';
 
 function BudgetForm({ categories, month, year, onSave, onClose }) {
   const [form, setForm] = useState({ categoryId: '', amount: '' });
@@ -29,8 +32,8 @@ function BudgetForm({ categories, month, year, onSave, onClose }) {
     <form onSubmit={handleSubmit}>
       <select required value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })}
         style={inputStyle}
-        onFocus={e => e.target.style.borderColor = '#6366f1'}
-        onBlur={e => e.target.style.borderColor = '#e2e8f0'}>
+        onFocus={focusBorder}
+        onBlur={blurBorder}>
         <option value="">Select expense category</option>
         {expenseCats.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
       </select>
@@ -38,20 +41,17 @@ function BudgetForm({ categories, month, year, onSave, onClose }) {
       <input required type="number" min="1" step="0.01" placeholder="Monthly budget amount (₹)"
         value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })}
         style={{ ...inputStyle, cursor: 'text' }}
-        onFocus={e => e.target.style.borderColor = '#6366f1'}
-        onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+        onFocus={focusBorder}
+        onBlur={blurBorder} />
 
       <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
         <button type="button" onClick={onClose} style={{
           flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
           background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
         }}>Cancel</button>
-        <button type="submit" style={{
-          flex: 1, padding: '12px', border: 'none', borderRadius: '12px',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', cursor: 'pointer',
-          color: 'white', fontWeight: '700', fontSize: '14px',
-          boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-        }}>Save Budget</button>
+        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
+          Save Budget
+        </button>
       </div>
     </form>
   );
@@ -106,13 +106,7 @@ export default function Budgets() {
             {MONTHS.map((m, i) => <option key={i} value={i+1}>{m} {year}</option>)}
           </select>
           <button onClick={() => setShowModal(true)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '8px',
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-              border: 'none', color: 'white', padding: '11px 20px',
-              borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '14px',
-              boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-            }}>
+            style={{ ...gradientButtonStyle, display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 20px', fontSize: '14px' }}>
             <Plus size={16} /> Set Budget
           </button>
         </div>
@@ -131,9 +125,9 @@ export default function Budgets() {
                 Overall Budget · {MONTHS[month-1]} {year}
               </p>
               <p style={{ color: 'white', fontSize: '28px', fontWeight: '800', letterSpacing: '-1px' }}>
-                ₹{totalSpent.toLocaleString('en-IN')}
+                {formatCurrency(totalSpent)}
                 <span style={{ fontSize: '16px', fontWeight: '400', color: 'rgba(255,255,255,0.4)' }}>
-                  {' '}/ ₹{totalBudget.toLocaleString('en-IN')}
+                  {' '}/ {formatCurrency(totalBudget)}
                 </span>
               </p>
             </div>
@@ -154,7 +148,7 @@ export default function Budgets() {
             }} />
           </div>
           <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px' }}>
-            {overallPct.toFixed(0)}% used · ₹{(totalBudget - totalSpent).toLocaleString('en-IN')} remaining
+            {overallPct.toFixed(0)}% used · {formatCurrency(totalBudget - totalSpent)} remaining
           </p>
         </div>
       )}
@@ -162,22 +156,16 @@ export default function Budgets() {
       {/* Budget cards */}
       {budgets.length === 0 ? (
         <div style={{
-          background: 'white', borderRadius: '20px', padding: '60px',
-          textAlign: 'center', color: '#94a3b8',
+          background: 'white', borderRadius: '20px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
         }}>
-          <p style={{ fontSize: '40px', marginBottom: '12px' }}>🎯</p>
-          <p style={{ fontSize: '16px', fontWeight: '700', color: '#374151', marginBottom: '6px' }}>No budgets set</p>
-          <p style={{ fontSize: '13px', marginBottom: '20px' }}>Set spending limits for {MONTHS[month-1]} {year}</p>
-          <button onClick={() => setShowModal(true)}
-            style={{
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', border: 'none',
-              color: 'white', padding: '12px 28px', borderRadius: '12px',
-              cursor: 'pointer', fontWeight: '700', fontSize: '14px',
-              boxShadow: '0 4px 15px rgba(99,102,241,0.3)',
-            }}>
-            Set your first budget
-          </button>
+          <EmptyState icon="🎯" title="No budgets set" subtitle={`Set spending limits for ${MONTHS[month-1]} ${year}`}
+            action={
+              <button onClick={() => setShowModal(true)}
+                style={{ ...gradientButtonStyle, padding: '12px 28px', fontSize: '14px' }}>
+                Set your first budget
+              </button>
+            } />
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -207,7 +195,7 @@ export default function Budgets() {
                     <div>
                       <p style={{ fontSize: '15px', fontWeight: '700', color: '#0f172a', marginBottom: '2px' }}>{b.category?.name}</p>
                       <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-                        ₹{b.spent.toLocaleString('en-IN')} spent of ₹{b.amount.toLocaleString('en-IN')}
+                        {formatCurrency(b.spent)} spent of {formatCurrency(b.amount)}
                       </p>
                     </div>
                   </div>
@@ -231,7 +219,7 @@ export default function Budgets() {
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <p style={{ fontSize: '12px', color: '#94a3b8' }}>{pct.toFixed(0)}% used</p>
                   <p style={{ fontSize: '12px', fontWeight: '600', color: over ? '#f43f5e' : '#64748b' }}>
-                    {over ? `₹${(b.spent - b.amount).toLocaleString('en-IN')} over` : `₹${(b.amount - b.spent).toLocaleString('en-IN')} left`}
+                    {over ? `${formatCurrency(b.spent - b.amount)} over` : `${formatCurrency(b.amount - b.spent)} left`}
                   </p>
                 </div>
               </div>
@@ -241,20 +229,10 @@ export default function Budgets() {
       )}
 
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(6px)' }}>
-          <div style={{ background: 'white', borderRadius: '24px', width: '100%', maxWidth: '400px', boxShadow: '0 25px 60px rgba(0,0,0,0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #f1f5f9' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>Set Budget</h3>
-              <button onClick={() => setShowModal(false)} style={{ background: '#f1f5f9', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '6px', display: 'flex' }}>
-                <X size={16} color="#64748b" />
-              </button>
-            </div>
-            <div style={{ padding: '24px' }}>
-              <BudgetForm categories={categories} month={month} year={year}
-                onSave={() => { setShowModal(false); fetchAll(); }} onClose={() => setShowModal(false)} />
-            </div>
-          </div>
-        </div>
+        <Modal title="Set Budget" onClose={() => setShowModal(false)} maxWidth="400px">
+          <BudgetForm categories={categories} month={month} year={year}
+            onSave={() => { setShowModal(false); fetchAll(); }} onClose={() => setShowModal(false)} />
+        </Modal>
       )}
     </div>
   );

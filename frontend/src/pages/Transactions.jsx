@@ -1,51 +1,14 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, X, Search } from 'lucide-react';
-
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-const cardStyle = {
-  background: 'white', borderRadius: '20px', padding: '24px',
-  boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.04)',
-};
-
-const inputStyle = {
-  width: '100%', padding: '11px 14px',
-  border: '1.5px solid #e2e8f0', borderRadius: '12px',
-  fontSize: '14px', color: '#0f172a', outline: 'none',
-  background: '#f8fafc', boxSizing: 'border-box',
-  transition: 'border-color 0.15s',
-};
-
-function Modal({ title, onClose, children }) {
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 50,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px',
-      background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(6px)',
-    }}>
-      <div style={{
-        background: 'white', borderRadius: '24px', width: '100%', maxWidth: '440px',
-        boxShadow: '0 25px 60px rgba(0,0,0,0.2)',
-      }}>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          padding: '20px 24px', borderBottom: '1px solid #f1f5f9',
-        }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>{title}</h3>
-          <button onClick={onClose} style={{
-            background: '#f1f5f9', border: 'none', cursor: 'pointer',
-            borderRadius: '8px', padding: '6px', display: 'flex', alignItems: 'center',
-          }}>
-            <X size={16} color="#64748b" />
-          </button>
-        </div>
-        <div style={{ padding: '24px' }}>{children}</div>
-      </div>
-    </div>
-  );
-}
+import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import Modal from '../components/Modal';
+import TypeToggle from '../components/TypeToggle';
+import EmptyState from '../components/EmptyState';
+import Spinner from '../components/Spinner';
+import { MONTHS } from '../utils/constants';
+import { formatCurrency } from '../utils/format';
+import { cardStyle, inputStyle, gradientButtonStyle, focusBorder, blurBorder } from '../styles/shared';
 
 function TransactionForm({ initial, categories, onSave, onClose }) {
   const now = new Date();
@@ -77,34 +40,20 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {/* Type toggle */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', background: '#f8fafc', borderRadius: '14px', padding: '4px' }}>
-        {['expense', 'income'].map(t => (
-          <button key={t} type="button"
-            onClick={() => setForm({ ...form, type: t, categoryId: '' })}
-            style={{
-              flex: 1, padding: '10px', borderRadius: '10px', border: 'none', cursor: 'pointer',
-              fontWeight: '700', fontSize: '13px', transition: 'all 0.15s',
-              background: form.type === t ? (t === 'expense' ? '#f43f5e' : '#10b981') : 'transparent',
-              color: form.type === t ? 'white' : '#94a3b8',
-            }}>
-            {t === 'expense' ? '↓ Expense' : '↑ Income'}
-          </button>
-        ))}
-      </div>
+      <TypeToggle value={form.type} onChange={(t) => setForm({ ...form, type: t, categoryId: '' })} />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <input required placeholder="Title (e.g. Grocery, Salary)" value={form.title}
           onChange={e => setForm({ ...form, title: e.target.value })}
           style={inputStyle}
-          onFocus={e => e.target.style.borderColor = '#6366f1'}
-          onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+          onFocus={focusBorder}
+          onBlur={blurBorder} />
 
         <input required type="number" min="0" step="0.01" placeholder="Amount (₹)"
           value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })}
           style={inputStyle}
-          onFocus={e => e.target.style.borderColor = '#6366f1'}
-          onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+          onFocus={focusBorder}
+          onBlur={blurBorder} />
 
         <select required value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })}
           style={{ ...inputStyle, cursor: 'pointer' }}>
@@ -114,14 +63,14 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
 
         <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })}
           style={inputStyle}
-          onFocus={e => e.target.style.borderColor = '#6366f1'}
-          onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+          onFocus={focusBorder}
+          onBlur={blurBorder} />
 
         <textarea placeholder="Note (optional)" value={form.note} rows={2}
           onChange={e => setForm({ ...form, note: e.target.value })}
           style={{ ...inputStyle, resize: 'none' }}
-          onFocus={e => e.target.style.borderColor = '#6366f1'}
-          onBlur={e => e.target.style.borderColor = '#e2e8f0'} />
+          onFocus={focusBorder}
+          onBlur={blurBorder} />
       </div>
 
       <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
@@ -129,12 +78,9 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
           flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
           background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
         }}>Cancel</button>
-        <button type="submit" style={{
-          flex: 1, padding: '12px', border: 'none', borderRadius: '12px',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', cursor: 'pointer',
-          color: 'white', fontWeight: '700', fontSize: '14px',
-          boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-        }}>{initial ? 'Update' : 'Add Transaction'}</button>
+        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
+          {initial ? 'Update' : 'Add Transaction'}
+        </button>
       </div>
     </form>
   );
@@ -190,13 +136,7 @@ export default function Transactions() {
           <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '2px' }}>Manage your income & expenses</p>
         </div>
         <button onClick={() => { setEditing(null); setShowModal(true); }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '8px',
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            border: 'none', color: 'white', padding: '11px 20px',
-            borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '14px',
-            boxShadow: '0 4px 15px rgba(99,102,241,0.35)',
-          }}>
+          style={{ ...gradientButtonStyle, display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 20px', fontSize: '14px' }}>
           <Plus size={16} /> Add Transaction
         </button>
       </div>
@@ -205,11 +145,11 @@ export default function Transactions() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
         <div style={{ ...cardStyle, padding: '18px', background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', border: '1px solid #bbf7d0' }}>
           <p style={{ fontSize: '12px', fontWeight: '600', color: '#16a34a', marginBottom: '4px' }}>↑ INCOME</p>
-          <p style={{ fontSize: '22px', fontWeight: '800', color: '#15803d' }}>₹{totalIncome.toLocaleString('en-IN')}</p>
+          <p style={{ fontSize: '22px', fontWeight: '800', color: '#15803d' }}>{formatCurrency(totalIncome)}</p>
         </div>
         <div style={{ ...cardStyle, padding: '18px', background: 'linear-gradient(135deg, #fff1f2, #ffe4e6)', border: '1px solid #fecdd3' }}>
           <p style={{ fontSize: '12px', fontWeight: '600', color: '#e11d48', marginBottom: '4px' }}>↓ EXPENSES</p>
-          <p style={{ fontSize: '22px', fontWeight: '800', color: '#be123c' }}>₹{totalExpense.toLocaleString('en-IN')}</p>
+          <p style={{ fontSize: '22px', fontWeight: '800', color: '#be123c' }}>{formatCurrency(totalExpense)}</p>
         </div>
       </div>
 
@@ -243,16 +183,9 @@ export default function Transactions() {
       {/* List */}
       <div style={cardStyle}>
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '50%', border: '3px solid #e2e8f0', borderTopColor: '#6366f1', animation: 'spin 0.8s linear infinite' }} />
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-          </div>
+          <Spinner />
         ) : filtered.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px', color: '#94a3b8' }}>
-            <p style={{ fontSize: '36px', marginBottom: '8px' }}>💸</p>
-            <p style={{ fontSize: '14px', fontWeight: '600' }}>No transactions found</p>
-            <p style={{ fontSize: '12px', marginTop: '4px' }}>Add your first transaction above</p>
-          </div>
+          <EmptyState icon="💸" title="No transactions found" subtitle="Add your first transaction above" />
         ) : (
           filtered.map((t, i) => (
             <div key={t.id} style={{
@@ -278,7 +211,7 @@ export default function Transactions() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <p style={{ fontSize: '15px', fontWeight: '700', color: t.type === 'income' ? '#10b981' : '#f43f5e' }}>
-                  {t.type === 'income' ? '+' : '-'}₹{Number(t.amount).toLocaleString('en-IN')}
+                  {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
                 </p>
                 <button onClick={() => { setEditing(t); setShowModal(true); }} style={{
                   background: '#f8fafc', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
