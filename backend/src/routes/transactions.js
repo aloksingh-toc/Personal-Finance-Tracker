@@ -1,22 +1,9 @@
 const router = require('express').Router();
 const auth = require('../middleware/auth');
 const prisma = require('../prisma');
+const { parseId, validateMonthYear, parseAmount } = require('../utils/validation');
 
 const VALID_TYPES = ['income', 'expense'];
-
-// Helper: validate & parse integer param
-function parseId(val) {
-  const n = parseInt(val, 10);
-  return isNaN(n) ? null : n;
-}
-
-// Helper: validate month (1–12) and year (2000–2100)
-function validateMonthYear(month, year) {
-  const m = parseInt(month, 10);
-  const y = parseInt(year, 10);
-  if (isNaN(m) || isNaN(y) || m < 1 || m > 12 || y < 2000 || y > 2100) return null;
-  return { m, y };
-}
 
 // GET /transactions
 router.get('/', auth, async (req, res) => {
@@ -71,8 +58,8 @@ router.post('/', auth, async (req, res) => {
       return res.status(400).json({ message: 'type must be income or expense' });
 
     // Validate amount
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || !isFinite(parsedAmount) || parsedAmount <= 0)
+    const parsedAmount = parseAmount(amount);
+    if (parsedAmount === null)
       return res.status(400).json({ message: 'amount must be a positive number' });
 
     // FIX VULN-01: Verify categoryId belongs to req.userId
@@ -120,8 +107,8 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(400).json({ message: 'type must be income or expense' });
 
     // Validate amount
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || !isFinite(parsedAmount) || parsedAmount <= 0)
+    const parsedAmount = parseAmount(amount);
+    if (parsedAmount === null)
       return res.status(400).json({ message: 'amount must be a positive number' });
 
     // FIX VULN-01: Verify new categoryId belongs to req.userId

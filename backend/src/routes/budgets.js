@@ -1,25 +1,25 @@
 const router = require('express').Router();
 const auth = require('../middleware/auth');
 const prisma = require('../prisma');
+const { parseId, validateMonthYear, parseAmount } = require('../utils/validation');
 
 // Get budgets for a month/year
 router.get('/', auth, async (req, res) => {
   try {
-    const { month, year } = req.query;
+    const range = validateMonthYear(req.query.month, req.query.year);
+    if (!range) return res.status(400).json({ message: 'Invalid month or year' });
+    const { m: month, y: year } = range;
+
     const budgets = await prisma.budget.findMany({
-      where: {
-        userId: req.userId,
-        month: parseInt(month),
-        year: parseInt(year),
-      },
+      where: { userId: req.userId, month, year },
       include: { category: true },
     });
 
     // Attach spent amount for each budget
+    const start = new Date(year, month - 1, 1);
+    const end = new Date(year, month, 0, 23, 59, 59);
     const result = await Promise.all(
       budgets.map(async (b) => {
-        const start = new Date(year, month - 1, 1);
-        const end = new Date(year, month, 0, 23, 59, 59);
         const agg = await prisma.transaction.aggregate({
           where: {
             userId: req.userId,
@@ -45,22 +45,38 @@ router.post('/', auth, async (req, res) => {
     if (!amount || !month || !year || !categoryId)
       return res.status(400).json({ message: 'All fields required' });
 
+    const range = validateMonthYear(month, year);
+    if (!range) return res.status(400).json({ message: 'Invalid month or year' });
+
+    const parsedAmount = parseAmount(amount);
+    if (parsedAmount === null)
+      return res.status(400).json({ message: 'amount must be a positive number' });
+
+    const catId = parseId(categoryId);
+    if (!catId) return res.status(400).json({ message: 'Invalid categoryId' });
+
+    // FIX: Verify categoryId belongs to req.userId (same IDOR class as VULN-01)
+    const category = await prisma.category.findFirst({
+      where: { id: catId, userId: req.userId },
+    });
+    if (!category) return res.status(400).json({ message: 'Invalid category' });
+
     const budget = await prisma.budget.upsert({
       where: {
         userId_categoryId_month_year: {
           userId: req.userId,
-          categoryId: parseInt(categoryId),
-          month: parseInt(month),
-          year: parseInt(year),
+          categoryId: catId,
+          month: range.m,
+          year: range.y,
         },
       },
-      update: { amount: parseFloat(amount) },
+      update: { amount: parsedAmount },
       create: {
-        amount: parseFloat(amount),
-        month: parseInt(month),
-        year: parseInt(year),
+        amount: parsedAmount,
+        month: range.m,
+        year: range.y,
         userId: req.userId,
-        categoryId: parseInt(categoryId),
+        categoryId: catId,
       },
       include: { category: true },
     });
@@ -73,12 +89,15 @@ router.post('/', auth, async (req, res) => {
 // Delete budget
 router.delete('/:id', auth, async (req, res) => {
   try {
+    const budgetId = parseId(req.params.id);
+    if (!budgetId) return res.status(400).json({ message: 'Invalid id' });
+
     const existing = await prisma.budget.findFirst({
-      where: { id: parseInt(req.params.id), userId: req.userId },
+      where: { id: budgetId, userId: req.userId },
     });
     if (!existing) return res.status(404).json({ message: 'Not found' });
 
-    await prisma.budget.delete({ where: { id: parseInt(req.params.id) } });
+    await prisma.budget.delete({ where: { id: budgetId } });
     res.json({ message: 'Deleted' });
   } catch {
     res.status(500).json({ message: 'Server error' });

@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const auth = require('../middleware/auth');
 const prisma = require('../prisma');
+const { parseId } = require('../utils/validation');
 
 // Get all categories
 router.get('/', auth, async (req, res) => {
@@ -34,14 +35,17 @@ router.post('/', auth, async (req, res) => {
 // Update category
 router.put('/:id', auth, async (req, res) => {
   try {
+    const catId = parseId(req.params.id);
+    if (!catId) return res.status(400).json({ message: 'Invalid id' });
+
     const { name, color, icon } = req.body;
     const category = await prisma.category.findFirst({
-      where: { id: parseInt(req.params.id), userId: req.userId },
+      where: { id: catId, userId: req.userId },
     });
     if (!category) return res.status(404).json({ message: 'Category not found' });
 
     const updated = await prisma.category.update({
-      where: { id: parseInt(req.params.id) },
+      where: { id: catId },
       data: { name, color, icon },
     });
     res.json(updated);
@@ -53,12 +57,15 @@ router.put('/:id', auth, async (req, res) => {
 // Delete category
 router.delete('/:id', auth, async (req, res) => {
   try {
+    const catId = parseId(req.params.id);
+    if (!catId) return res.status(400).json({ message: 'Invalid id' });
+
     const category = await prisma.category.findFirst({
-      where: { id: parseInt(req.params.id), userId: req.userId },
+      where: { id: catId, userId: req.userId },
     });
     if (!category) return res.status(404).json({ message: 'Category not found' });
 
-    await prisma.category.delete({ where: { id: parseInt(req.params.id) } });
+    await prisma.category.delete({ where: { id: catId } });
     res.json({ message: 'Deleted' });
   } catch {
     res.status(500).json({ message: 'Server error' });
