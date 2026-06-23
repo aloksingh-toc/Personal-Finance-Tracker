@@ -49,8 +49,9 @@ router.post('/', auth, asyncHandler(async (req, res) => {
   if (parsedAmount === null)
     return res.status(400).json({ message: 'amount must be a positive number' });
 
-  // FIX: Verify categoryId belongs to req.userId (same IDOR class as VULN-01)
-  const catId = await verifyCategoryOwnership(categoryId, req.userId);
+  // FIX: Verify categoryId belongs to req.userId and is an expense category
+  // (same IDOR class as VULN-01; budgets only make sense for expenses)
+  const catId = await verifyCategoryOwnership(categoryId, req.userId, 'expense');
   if (!catId) return res.status(400).json({ message: 'Invalid category' });
 
   const budget = await prisma.budget.upsert({

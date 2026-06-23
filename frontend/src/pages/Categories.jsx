@@ -21,13 +21,16 @@ function CategoryForm({ initial, onSave, onClose }) {
     icon: initial?.icon || '💰',
   });
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       if (initial) { await api.put(`/categories/${initial.id}`, form); toast.success('Updated'); }
       else { await api.post('/categories', form); toast.success('Category created'); }
       onSave();
-    } catch { toast.error('Failed to save'); }
+    } catch { toast.error('Failed to save'); setSubmitting(false); }
   };
 
   return (
@@ -66,7 +69,7 @@ function CategoryForm({ initial, onSave, onClose }) {
         ))}
       </div>
 
-      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Create'} marginTop="0" />
+      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Create'} marginTop="0" loading={submitting} />
     </form>
   );
 }

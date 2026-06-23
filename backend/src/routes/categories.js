@@ -32,6 +32,8 @@ router.put('/:id', auth, asyncHandler(async (req, res) => {
   if (!catId) return res.status(400).json({ message: 'Invalid id' });
 
   const { name, color, icon, type } = req.body;
+  if (!name)
+    return res.status(400).json({ message: 'Name is required' });
   if (type && !VALID_TYPES.includes(type))
     return res.status(400).json({ message: 'type must be income or expense' });
 
@@ -40,7 +42,7 @@ router.put('/:id', auth, asyncHandler(async (req, res) => {
 
   const updated = await prisma.category.update({
     where: { id: catId },
-    data: { name, color, icon },
+    data: { name, color, icon, type },
   });
   res.json(updated);
 }));
@@ -52,6 +54,14 @@ router.delete('/:id', auth, asyncHandler(async (req, res) => {
 
   const category = await findOwnedOrNull('category', catId, req.userId);
   if (!category) return res.status(404).json({ message: 'Category not found' });
+
+  const [txCount, budgetCount] = await Promise.all([
+    prisma.transaction.count({ where: { categoryId: catId } }),
+    prisma.budget.count({ where: { categoryId: catId } }),
+  ]);
+  if (txCount > 0 || budgetCount > 0) {
+    return res.status(409).json({ message: 'Cannot delete a category with existing transactions or budgets' });
+  }
 
   await prisma.category.delete({ where: { id: catId } });
   res.json({ message: 'Deleted' });

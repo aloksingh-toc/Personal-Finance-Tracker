@@ -38,7 +38,7 @@ function StatCard({ label, value, icon: Icon, gradient, sub, subColor }) {
         </div>
       </div>
       <p style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a', letterSpacing: '-1px', marginBottom: '6px' }}>
-        {formatCurrency(Math.abs(value))}
+        {value < 0 && '-'}{formatCurrency(Math.abs(value))}
       </p>
       {sub && (
         <p style={{ fontSize: '12px', color: subColor || '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
