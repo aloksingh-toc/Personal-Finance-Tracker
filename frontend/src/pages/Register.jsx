@@ -4,21 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
-import { focusBorder, blurBorder } from '../styles/shared';
-
-const inputStyle = {
-  width: '100%', padding: '13px 16px',
-  background: 'rgba(255,255,255,0.07)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  borderRadius: '12px', color: 'white',
-  fontSize: '14px', outline: 'none',
-  boxSizing: 'border-box',
-};
-
-const labelStyle = {
-  display: 'block', color: 'rgba(255,255,255,0.7)',
-  fontSize: '13px', fontWeight: '600', marginBottom: '8px',
-};
+import { focusBorder, blurBorder, authInputStyle as inputStyle, authLabelStyle as labelStyle } from '../styles/shared';
 
 const statChips = [
   {

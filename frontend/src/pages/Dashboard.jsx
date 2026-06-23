@@ -7,6 +7,7 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from 'recharts';
 import Spinner from '../components/Spinner';
+import TransactionRow from '../components/TransactionRow';
 import { MONTHS } from '../utils/constants';
 import { formatCurrency } from '../utils/format';
 
@@ -236,37 +237,7 @@ export default function Dashboard() {
         ) : (
           <div>
             {recent.map((t, i) => (
-              <div key={t.id} style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '14px 0',
-                borderBottom: i < recent.length - 1 ? '1px solid #f1f5f9' : 'none',
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div style={{
-                    width: '44px', height: '44px', borderRadius: '14px',
-                    background: t.type === 'income' ? 'rgba(16,185,129,0.1)' : 'rgba(244,63,94,0.1)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '20px', flexShrink: 0,
-                  }}>
-                    {t.category?.icon || '💰'}
-                  </div>
-                  <div>
-                    <p style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a', marginBottom: '2px' }}>{t.title}</p>
-                    <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-                      {t.category?.name} · {new Date(t.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                    </p>
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <p style={{
-                    fontSize: '15px', fontWeight: '700',
-                    color: t.type === 'income' ? '#10b981' : '#f43f5e',
-                  }}>
-                    {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
-                  </p>
-                  <p style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'capitalize' }}>{t.type}</p>
-                </div>
-              </div>
+              <TransactionRow key={t.id} t={t} isLast={i === recent.length - 1} compact />
             ))}
           </div>
         )}

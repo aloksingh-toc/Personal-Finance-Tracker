@@ -4,6 +4,9 @@ import toast from 'react-hot-toast';
 import { Plus, Trash2, Target } from 'lucide-react';
 import Modal from '../components/Modal';
 import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
+import FormActions from '../components/FormActions';
+import IconButton from '../components/IconButton';
 import { MONTHS } from '../utils/constants';
 import { formatCurrency } from '../utils/format';
 import { gradientButtonStyle, focusBorder, blurBorder } from '../styles/shared';
@@ -44,15 +47,7 @@ function BudgetForm({ categories, month, year, onSave, onClose }) {
         onFocus={focusBorder}
         onBlur={blurBorder} />
 
-      <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-        <button type="button" onClick={onClose} style={{
-          flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
-          background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
-        }}>Cancel</button>
-        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
-          Save Budget
-        </button>
-      </div>
+      <FormActions onCancel={onClose} submitLabel="Save Budget" marginTop="6px" />
     </form>
   );
 }
@@ -90,12 +85,7 @@ export default function Budgets() {
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>Budgets</h1>
-          <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '2px' }}>Set and track monthly spending limits</p>
-        </div>
+      <PageHeader title="Budgets" subtitle="Set and track monthly spending limits" action={
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <select value={month} onChange={e => setMonth(Number(e.target.value))}
             style={{
@@ -110,7 +100,7 @@ export default function Budgets() {
             <Plus size={16} /> Set Budget
           </button>
         </div>
-      </div>
+      } />
 
       {/* Overall summary card */}
       {budgets.length > 0 && (
@@ -202,11 +192,7 @@ export default function Budgets() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {over && <span style={{ background: '#fff1f2', color: '#f43f5e', fontSize: '11px', fontWeight: '700', padding: '4px 10px', borderRadius: '99px' }}>Over budget</span>}
                     {!over && warn && <span style={{ background: '#fffbeb', color: '#d97706', fontSize: '11px', fontWeight: '700', padding: '4px 10px', borderRadius: '99px' }}>⚠️ Warning</span>}
-                    <button onClick={() => handleDelete(b.id)} style={{
-                      background: '#fff1f2', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
-                    }}>
-                      <Trash2 size={14} color="#f43f5e" />
-                    </button>
+                    <IconButton icon={Trash2} variant="danger" color="#f43f5e" onClick={() => handleDelete(b.id)} />
                   </div>
                 </div>
 

@@ -26,3 +26,17 @@ export const gradientButtonStyle = {
 
 export function focusBorder(e) { e.target.style.borderColor = '#6366f1'; }
 export function blurBorder(e) { e.target.style.borderColor = '#e2e8f0'; }
+
+export const authInputStyle = {
+  width: '100%', padding: '13px 16px',
+  background: 'rgba(255,255,255,0.07)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  borderRadius: '12px', color: 'white',
+  fontSize: '14px', outline: 'none',
+  boxSizing: 'border-box',
+};
+
+export const authLabelStyle = {
+  display: 'block', color: 'rgba(255,255,255,0.7)',
+  fontSize: '13px', fontWeight: '600', marginBottom: '8px',
+};

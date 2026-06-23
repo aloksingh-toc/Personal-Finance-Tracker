@@ -5,6 +5,9 @@ import { Plus, Pencil, Trash2 } from 'lucide-react';
 import Modal from '../components/Modal';
 import TypeToggle from '../components/TypeToggle';
 import EmptyState from '../components/EmptyState';
+import PageHeader from '../components/PageHeader';
+import FormActions from '../components/FormActions';
+import IconButton from '../components/IconButton';
 import { gradientButtonStyle, inputStyle, focusBorder, blurBorder } from '../styles/shared';
 
 const ICONS = ['💰','💼','💻','🍔','🚗','🛍️','📄','🏥','🎬','📚','✈️','🏠','🎮','🍕','☕','🏋️','💊','🎵','🎓','🍎'];
@@ -63,15 +66,7 @@ function CategoryForm({ initial, onSave, onClose }) {
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: '10px' }}>
-        <button type="button" onClick={onClose} style={{
-          flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
-          background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
-        }}>Cancel</button>
-        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
-          {initial ? 'Update' : 'Create'}
-        </button>
-      </div>
+      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Create'} marginTop="0" />
     </form>
   );
 }
@@ -97,16 +92,12 @@ export default function Categories() {
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>Categories</h1>
-          <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '2px' }}>Organize your transactions</p>
-        </div>
+      <PageHeader title="Categories" subtitle="Organize your transactions" action={
         <button onClick={() => { setEditing(null); setShowModal(true); }}
           style={{ ...gradientButtonStyle, display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 20px', fontSize: '14px' }}>
           <Plus size={16} /> New Category
         </button>
-      </div>
+      } />
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
@@ -149,16 +140,8 @@ export default function Categories() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
-              <button onClick={() => { setEditing(cat); setShowModal(true); }} style={{
-                background: '#f8fafc', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
-              }}>
-                <Pencil size={14} color="#64748b" />
-              </button>
-              <button onClick={() => handleDelete(cat.id)} style={{
-                background: '#fff1f2', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
-              }}>
-                <Trash2 size={14} color="#f43f5e" />
-              </button>
+              <IconButton icon={Pencil} color="#64748b" onClick={() => { setEditing(cat); setShowModal(true); }} />
+              <IconButton icon={Trash2} variant="danger" color="#f43f5e" onClick={() => handleDelete(cat.id)} />
             </div>
           </div>
         ))}

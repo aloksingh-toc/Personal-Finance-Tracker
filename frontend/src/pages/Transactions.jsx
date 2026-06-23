@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import Modal from '../components/Modal';
 import TypeToggle from '../components/TypeToggle';
 import EmptyState from '../components/EmptyState';
 import Spinner from '../components/Spinner';
+import PageHeader from '../components/PageHeader';
+import FormActions from '../components/FormActions';
+import TransactionRow from '../components/TransactionRow';
 import { MONTHS } from '../utils/constants';
 import { formatCurrency } from '../utils/format';
 import { cardStyle, inputStyle, gradientButtonStyle, focusBorder, blurBorder } from '../styles/shared';
@@ -73,15 +76,7 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
           onBlur={blurBorder} />
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-        <button type="button" onClick={onClose} style={{
-          flex: 1, padding: '12px', border: '1.5px solid #e2e8f0', borderRadius: '12px',
-          background: 'white', cursor: 'pointer', color: '#64748b', fontWeight: '600', fontSize: '14px',
-        }}>Cancel</button>
-        <button type="submit" style={{ ...gradientButtonStyle, flex: 1, padding: '12px', fontSize: '14px' }}>
-          {initial ? 'Update' : 'Add Transaction'}
-        </button>
-      </div>
+      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Add Transaction'} />
     </form>
   );
 }
@@ -129,17 +124,12 @@ export default function Transactions() {
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>Transactions</h1>
-          <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '2px' }}>Manage your income & expenses</p>
-        </div>
+      <PageHeader title="Transactions" subtitle="Manage your income & expenses" action={
         <button onClick={() => { setEditing(null); setShowModal(true); }}
           style={{ ...gradientButtonStyle, display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 20px', fontSize: '14px' }}>
           <Plus size={16} /> Add Transaction
         </button>
-      </div>
+      } />
 
       {/* Summary mini cards */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
@@ -188,43 +178,9 @@ export default function Transactions() {
           <EmptyState icon="💸" title="No transactions found" subtitle="Add your first transaction above" />
         ) : (
           filtered.map((t, i) => (
-            <div key={t.id} style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '14px 0',
-              borderBottom: i < filtered.length - 1 ? '1px solid #f8fafc' : 'none',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div style={{
-                  width: '46px', height: '46px', borderRadius: '14px', flexShrink: 0,
-                  background: t.type === 'income' ? 'rgba(16,185,129,0.1)' : 'rgba(244,63,94,0.1)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px',
-                }}>
-                  {t.category?.icon || '💰'}
-                </div>
-                <div>
-                  <p style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a', marginBottom: '2px' }}>{t.title}</p>
-                  <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-                    {t.category?.name} · {new Date(t.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    {t.note && ` · ${t.note}`}
-                  </p>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <p style={{ fontSize: '15px', fontWeight: '700', color: t.type === 'income' ? '#10b981' : '#f43f5e' }}>
-                  {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
-                </p>
-                <button onClick={() => { setEditing(t); setShowModal(true); }} style={{
-                  background: '#f8fafc', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
-                }}>
-                  <Pencil size={14} color="#64748b" />
-                </button>
-                <button onClick={() => handleDelete(t.id)} style={{
-                  background: '#fff1f2', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px', display: 'flex',
-                }}>
-                  <Trash2 size={14} color="#f43f5e" />
-                </button>
-              </div>
-            </div>
+            <TransactionRow key={t.id} t={t} isLast={i === filtered.length - 1}
+              onEdit={() => { setEditing(t); setShowModal(true); }}
+              onDelete={() => handleDelete(t.id)} />
           ))
         )}
       </div>

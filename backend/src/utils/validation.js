@@ -1,3 +1,7 @@
+const prisma = require('../prisma');
+
+const VALID_TYPES = ['income', 'expense'];
+
 // Validate & parse integer route param / id
 function parseId(val) {
   const n = parseInt(val, 10);
@@ -18,4 +22,39 @@ function parseAmount(val) {
   return isNaN(n) || !isFinite(n) || n <= 0 ? null : n;
 }
 
-module.exports = { parseId, validateMonthYear, parseAmount };
+// Start/end-of-month Date range for a given year/month (1-12)
+function monthRange(year, month) {
+  return {
+    start: new Date(year, month - 1, 1),
+    end: new Date(year, month, 0, 23, 59, 59),
+  };
+}
+
+// Fetch a record by id scoped to the owning user, or null if missing/not owned
+async function findOwnedOrNull(model, id, userId) {
+  return prisma[model].findFirst({ where: { id, userId } });
+}
+
+// Parse + verify a categoryId belongs to userId; returns the numeric id or null
+async function verifyCategoryOwnership(categoryId, userId) {
+  const catId = parseId(categoryId);
+  if (!catId) return null;
+  const category = await prisma.category.findFirst({ where: { id: catId, userId } });
+  return category ? catId : null;
+}
+
+// Wrap an async route handler so thrown/rejected errors reach Express's error middleware
+function asyncHandler(fn) {
+  return (req, res, next) => fn(req, res, next).catch(next);
+}
+
+module.exports = {
+  VALID_TYPES,
+  parseId,
+  validateMonthYear,
+  parseAmount,
+  monthRange,
+  findOwnedOrNull,
+  verifyCategoryOwnership,
+  asyncHandler,
+};
