@@ -18,15 +18,16 @@ function validateMonthYear(month, year) {
 
 // Validate a positive finite amount, returns null if invalid
 function parseAmount(val) {
-  const n = parseFloat(val);
+  const n = Number(val);
   return isNaN(n) || !isFinite(n) || n <= 0 ? null : n;
 }
 
-// Start/end-of-month Date range for a given year/month (1-12)
+// Start/end-of-month Date range for a given year/month (1-12), in UTC to
+// match dates parsed from "YYYY-MM-DD" strings (which are UTC midnight)
 function monthRange(year, month) {
   return {
-    start: new Date(year, month - 1, 1),
-    end: new Date(year, month, 0, 23, 59, 59),
+    start: new Date(Date.UTC(year, month - 1, 1)),
+    end: new Date(Date.UTC(year, month, 0, 23, 59, 59)),
   };
 }
 
@@ -35,12 +36,15 @@ async function findOwnedOrNull(model, id, userId) {
   return prisma[model].findFirst({ where: { id, userId } });
 }
 
-// Parse + verify a categoryId belongs to userId; returns the numeric id or null
-async function verifyCategoryOwnership(categoryId, userId) {
+// Parse + verify a categoryId belongs to userId (and optionally matches expectedType);
+// returns the numeric id or null
+async function verifyCategoryOwnership(categoryId, userId, expectedType) {
   const catId = parseId(categoryId);
   if (!catId) return null;
   const category = await prisma.category.findFirst({ where: { id: catId, userId } });
-  return category ? catId : null;
+  if (!category) return null;
+  if (expectedType && category.type !== expectedType) return null;
+  return catId;
 }
 
 // Wrap an async route handler so thrown/rejected errors reach Express's error middleware

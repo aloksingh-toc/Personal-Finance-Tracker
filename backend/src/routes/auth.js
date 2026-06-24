@@ -6,6 +6,8 @@ const auth = require('../middleware/auth');
 const { asyncHandler } = require('../utils/validation');
 const defaultCategories = require('../utils/defaultCategories');
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function signToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 }
@@ -15,18 +17,22 @@ router.post('/register', asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password)
     return res.status(400).json({ message: 'All fields are required' });
+  if (!EMAIL_RE.test(email))
+    return res.status(400).json({ message: 'Invalid email address' });
+  if (password.length < 6)
+    return res.status(400).json({ message: 'Password must be at least 6 characters' });
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing)
     return res.status(400).json({ message: 'Email already registered' });
 
   const hashed = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({
-    data: { name, email, password: hashed },
-  });
-
-  await prisma.category.createMany({
-    data: defaultCategories.map((c) => ({ ...c, userId: user.id })),
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({ data: { name, email, password: hashed } });
+    await tx.category.createMany({
+      data: defaultCategories.map((c) => ({ ...c, userId: created.id })),
+    });
+    return created;
   });
 
   const token = signToken(user.id);

@@ -9,36 +9,38 @@ import FormActions from '../components/FormActions';
 import IconButton from '../components/IconButton';
 import { MONTHS } from '../utils/constants';
 import { formatCurrency } from '../utils/format';
-import { gradientButtonStyle, focusBorder, blurBorder } from '../styles/shared';
+import { gradientButtonStyle, inputStyle as sharedInputStyle, focusBorder, blurBorder } from '../styles/shared';
 
-function BudgetForm({ categories, month, year, onSave, onClose }) {
+function BudgetForm({ categories, budgets, month, year, onSave, onClose }) {
   const [form, setForm] = useState({ categoryId: '', amount: '' });
+  const [submitting, setSubmitting] = useState(false);
   const expenseCats = categories.filter(c => c.type === 'expense');
+  const budgetedCatIds = new Set(budgets.map(b => b.categoryId));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await api.post('/budgets', { ...form, month, year });
       toast.success('Budget saved');
       onSave();
-    } catch { toast.error('Failed to save'); }
+    } catch { toast.error('Failed to save'); setSubmitting(false); }
   };
 
-  const inputStyle = {
-    width: '100%', padding: '12px 14px',
-    border: '1.5px solid #e2e8f0', borderRadius: '12px',
-    fontSize: '14px', outline: 'none', background: '#f8fafc',
-    boxSizing: 'border-box', marginBottom: '14px', cursor: 'pointer',
-  };
+  const inputStyle = { ...sharedInputStyle, marginBottom: '14px' };
 
   return (
     <form onSubmit={handleSubmit}>
       <select required value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })}
-        style={inputStyle}
+        style={{ ...inputStyle, cursor: 'pointer' }}
         onFocus={focusBorder}
         onBlur={blurBorder}>
         <option value="">Select expense category</option>
-        {expenseCats.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+        {expenseCats.map(c => (
+          <option key={c.id} value={c.id}>
+            {c.icon} {c.name}{budgetedCatIds.has(c.id) ? ' (already set)' : ''}
+          </option>
+        ))}
       </select>
 
       <input required type="number" min="1" step="0.01" placeholder="Monthly budget amount (₹)"
@@ -47,7 +49,7 @@ function BudgetForm({ categories, month, year, onSave, onClose }) {
         onFocus={focusBorder}
         onBlur={blurBorder} />
 
-      <FormActions onCancel={onClose} submitLabel="Save Budget" marginTop="6px" />
+      <FormActions onCancel={onClose} submitLabel="Save Budget" marginTop="6px" loading={submitting} />
     </form>
   );
 }
@@ -216,7 +218,7 @@ export default function Budgets() {
 
       {showModal && (
         <Modal title="Set Budget" onClose={() => setShowModal(false)} maxWidth="400px">
-          <BudgetForm categories={categories} month={month} year={year}
+          <BudgetForm categories={categories} budgets={budgets} month={month} year={year}
             onSave={() => { setShowModal(false); fetchAll(); }} onClose={() => setShowModal(false)} />
         </Modal>
       )}

@@ -85,6 +85,10 @@ router.put('/:id', auth, asyncHandler(async (req, res) => {
 
   const { title, amount, type, date, note, categoryId } = req.body;
 
+  // Validate required fields
+  if (!title)
+    return res.status(400).json({ message: 'title is required' });
+
   // Validate type
   if (type && !VALID_TYPES.includes(type))
     return res.status(400).json({ message: 'type must be income or expense' });

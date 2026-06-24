@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
+import AuthSubmitButton from '../components/AuthSubmitButton';
 import { focusBorder, blurBorder, authInputStyle as inputStyle, authLabelStyle as labelStyle } from '../styles/shared';
 
 const statChips = [
@@ -70,22 +71,7 @@ export default function Login() {
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: '100%', padding: '14px',
-            background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            border: 'none', borderRadius: '12px',
-            color: 'white', fontWeight: '700', fontSize: '15px',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            boxShadow: '0 8px 25px rgba(99,102,241,0.4)',
-            transition: 'all 0.2s',
-            letterSpacing: '0.2px',
-          }}
-        >
-          {loading ? 'Signing in...' : 'Sign in →'}
-        </button>
+        <AuthSubmitButton loading={loading} loadingLabel="Signing in..." label="Sign in →" />
       </form>
 
       <div style={{ textAlign: 'center', marginTop: '24px' }}>

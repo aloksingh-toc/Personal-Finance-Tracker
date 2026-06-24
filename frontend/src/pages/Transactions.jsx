@@ -24,11 +24,13 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
     categoryId: initial?.categoryId || '',
   });
 
+  const [submitting, setSubmitting] = useState(false);
   const filteredCats = categories.filter(c => c.type === form.type);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.categoryId) { toast.error('Select a category'); return; }
+    setSubmitting(true);
     try {
       if (initial) {
         await api.put(`/transactions/${initial.id}`, form);
@@ -38,7 +40,7 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
         toast.success('Transaction added');
       }
       onSave();
-    } catch { toast.error('Something went wrong'); }
+    } catch { toast.error('Something went wrong'); setSubmitting(false); }
   };
 
   return (
@@ -76,7 +78,7 @@ function TransactionForm({ initial, categories, onSave, onClose }) {
           onBlur={blurBorder} />
       </div>
 
-      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Add Transaction'} />
+      <FormActions onCancel={onClose} submitLabel={initial ? 'Update' : 'Add Transaction'} loading={submitting} />
     </form>
   );
 }
